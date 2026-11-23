@@ -47,6 +47,11 @@ def obter_atrefa_servico(
 ) -> TarefaServico:
     """Serviço de tarefa, com o repositório de que depende."""
     return TarefaServico(TarefaRepositorio(sessao))
+def obter_analytics_servico(
+    sessao: Session = Depends(obter_sessao),
+) -> AnalyticsServico:
+    """Serviço das análises da página Analytics (o que usa pandas). """
+    return AnalyticsServico(TarefaRepositorio(sessao))
 def obter_usuario_atual(
         credenciais: Annotated[
             HTTPAuthorizationCredentials | None, Depends(_esquema_bearer)

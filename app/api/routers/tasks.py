@@ -5,7 +5,8 @@ from app.api.dependencies import UsuarioAtual, obter_atrefa_servico
 from app.models.enums import CampoOrdenacao, Ordem, PrioridadeTarefa, StatusTarefa
 from app.repositories import FiltroDeTarefa
 from app.schemas.tarefa import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
-from app.services import AlteracoesDaTarefa, TarefaServico
+from app.schemas.analytics import AnalyticsOut
+from app.services import AlteracoesDaTarefa, AnalyticsServico, AlteracoesDaTarefa, TarefaServico
 
 router = APIRouter(
     prefix="/tasks",
@@ -88,7 +89,20 @@ def listar_task(
 def resumo_tesk(usuario:UsuarioAtual, servico: Servico) -> ResumoOut:
     """Total, pendentes, concluídas e atrasadas - os números da página Painel."""
     return servico.resumo(usuario.id)
-
+@router.get(
+        "/analytics", 
+        response_model=AnalyticsOut,
+        summary="Análises pata a página Analytics (calculadas com pandas)"
+)
+def analytics_task(
+    usuario: UsuarioAtual,
+    servico: Annotated[AnalyticsServico, Depends(obter_atrefa_servico)],
+    dias: Annotated[
+        int, Query(ge=1, le=90, description="Tamanho da janela de `concluidas po dia`")
+    ] = 7,
+) -> AnalyticsOut:
+    """Taxa de conclusão, concluidas por dia e pendente por prioridade.    """
+    return servico.calcular(usuario.id, dias=dias)
 @router.get(
     "/{tarefa_id}",
     response_model=TarefaOut,

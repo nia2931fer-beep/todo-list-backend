@@ -2,14 +2,15 @@
 # instalação nova pode trazer uma versão maior de alguma  e quebrar o 
 # projeto numa máquina e não na outra.
 
-fastapi 
+fastapi==0.141.1
 uvicorn[standard]==0.52.4
 sqlalchemy==2.0.52
-psycopg[binary]         # driver do PostgreSQL
+psycopg[binary]==3.3.6       # driver do PostgreSQL
 pydantic[email]==2.13.5
 python-dotenv==1.2.3
 bcrypt==5.0.0         # hash da senha
 PyJWT==2.15.1 # tokens de autenticação
+pandas==3.0.6
 
 # Somente para desenvolvimento e teste
 pytest==9.1.1

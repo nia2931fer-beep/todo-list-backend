@@ -12,6 +12,7 @@ def _opcoes_do_engine(url: str) -> dict[str, Any]:
     if url.startswith("sqlite"):
         return {
             "connect_args": {"check_same_thread": False},
+            "poolclass": StaticPool,
         }
     return {"pool_pre_ping": True}
 _url = obter_configuracao().url_banco
