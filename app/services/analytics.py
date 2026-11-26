@@ -7,6 +7,9 @@ import pandas as pd
 from app.models import Tarefa
 from app.models.enums import PrioridadeTarefa, StatusTarefa
 from app.repositories import TarefaRepositorio
+
+DIAS_DA_SEMANA = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
+
 def arredondar(valor: float) -> int:
     """Arredonda como o `Math.round`do JavaScript: 12,5 vira 13. """
     return math.floor(valor + 0.5)
@@ -19,6 +22,10 @@ class Analytics:
     concluidas_na_janela: int
     concluidas_por_dias: list[dict]
     pendentes_por_prioridades: dict[PrioridadeTarefa, int]
+    tempo_medio_conclusao_dias: float | None
+    concluidas_por_dias_da_semana: dict[str, int]
+    percentual_no_prazo: int | None
+
 class AnalyticsServico:
     """Calcula as análises da página Analitics a partir das tarefas do usuario. """
     def __init__(self, tarefas: TarefaRepositorio) -> None:
@@ -44,6 +51,8 @@ class AnalyticsServico:
             concluidas_na_janela=sum(item["quantidade"] for item in por_dia),
             concluidas_por_dias=por_dia,
             pendentes_por_prioridades=self._pendentes_por_prioridaddes(pendentes),
+            tempo_medio_conclusao_dias=self._por_dia_da_semana(concluidas),
+            percentual_no_prazo=self._percentual_por_prazo(concluidas),
         )
     # -----------------------------------------------------------------------------------------
     @staticmethod
@@ -54,18 +63,22 @@ class AnalyticsServico:
             {
                 "status": [t.status.value for t in tarefas],
                 "prioridade": [t.prioridade for t in tarefas],
+                "prazo": [t.prazo for t in tarefas],
+                "criado_em": [t.criado_em for t in tarefas],
                 "concluido_em": [t.concluido_em for t in tarefas],
             }
         )
-        tabela["concluido_em"] = pd.to_datetime(
-            tabela["concluido_em"], utc=True
-        ).dt.tz_convert(fuso_do_servidor)
+        for coluna in("criado_em", "conclido_em"):
+            tabela[coluna] = pd.to_datetime(tabela[coluna], utc=True).dt.tz_convet(
+                fuso_de_servico
+            )
+
         # Só o DIA da conclusão (sem hora), para agrupara por dia.
         tabela["dia_conclusao"] = tabela["concluido_em"].dt.date
         return tabela
     # ----------------------------------------------------------------------------------------
     @staticmethod
-    def  _concluidas_por_dia(cocluidas: pd.DataFrame, dias: int, hije: date) -> list[dict]:
+    def  _concluidas_por_dia(concluidas: pd.DataFrame, dias: int, hoje: date) -> list[dict]:
         """Quantas tarefs foram concluidas em cada um dos últimos `dias` dias.       """
         janela = [hoje - timedelta(days=n) for n in range(dias -1, -1, -1)]
         contagem = concluidas["dia_conculsoa"].value_counts().reindex(janela, fill_value=0)
@@ -76,3 +89,23 @@ class AnalyticsServico:
         ordem = [p.value for p in sorted(PrioridadeTarefa, key=lambda p: p.peso)]
         contagem = pendentes["prioridade"].value_counts().reindex(ordem, fill_value=0)
         return {PrioridadeTarefa(prioridade): int(qtd) for prioridade, qtd in contagem.items()}
+    # -------------------------------------------------------------------------------------------
+    @staticmethod
+    def _tempo_medio_conclusao(concluidas: pd.DataFrame) -> float | None:
+        """Em média, quantos dias uma tarefa leva da criação até ser concluída. """
+        if concluidas.empty:
+            return None
+        duracao = concluidas["concluido_em"] - concluidas["concluido_em"]
+        return round(float((duracao.dt.total_seconds() / 86400).mean()), 1)
+    @staticmethod 
+    def _pordia_da_seman(concluidas: pd.DataFrame) -> dict[str,int]:
+        """Em que dia da semana as tarefas são concluídas (todos o histórico). """
+        contagem = (
+            concluidas["concluido_em"].dt.dayofweek.value_counts().reindex(range(7), fill_value=0)
+        )
+        return {DIAS_DA_SEMANA[numero]: int(qtd) for numero, qtd in contagem.items()}
+    @staticmethod
+    def _percentual_no_prazo(concluidas: pd.DataFrame) -> int | None:
+        """Das tarefas concluidas que tinham prazo, quantas % foram no prazo. """
+        com_prrazo = com_prrazo["dia_conclusao"] <= com_prrazo["prazo"]
+        return arredondar(no_prazo.mean() * 100) # média de True/False = produção de True

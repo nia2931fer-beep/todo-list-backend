@@ -16,7 +16,7 @@ from app.core.security import HashBcrypt, HashDeSenha, TokenJWT
 from app.db.database import obter_sessao
 from app.models import Usuario
 from app.repositories import TarefaRepositorio, UsuarioRepositorio
-from app.services import TarefaServico, UsuarioServico
+from app.services import TarefaServico, UsuarioServico, AnalyticsServico
  
 _esquema_bearer = HTTPBearer(auto_error=False, description="Token recebido no login")
  
