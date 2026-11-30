@@ -11,7 +11,8 @@ python-dotenv==1.2.3
 bcrypt==5.0.0         # hash da senha
 PyJWT==2.15.1 # tokens de autenticação
 pandas==3.0.6
+requests==2.34.2 # usado por cliente_teste.py
+httpx==0.28.1 # cliente HTTP: a API usa para falar com o Resend
 
 # Somente para desenvolvimento e teste
 pytest==9.1.1
-httpx==0.28.1
