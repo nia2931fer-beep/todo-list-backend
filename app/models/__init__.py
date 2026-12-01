@@ -13,7 +13,8 @@ e `reabrir` da `Tarefa`, que são o único caminho possível para mudar o status
 # Importar as entidades aqui registra as tabelas no SQLAlchemy (é o que
 # `criar_tabelas()` usa) e permite escrever `from app.models import Usuario`.
 from app.models.tarefa import Tarefa
+from app.models.token_redefinicao import TokenRedefinicao
 from app.models.usuario import Usuario
  
 # __all__ lista o que o pacote oferece a quem o importa.
-__all__ = ["Tarefas", "Usuario"]
+__all__ = ["Tarefa", "TokenRedefinicao", "Usuario"]

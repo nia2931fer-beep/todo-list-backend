@@ -11,13 +11,13 @@ from app.services import AlteracoesDaTarefa, AnalyticsServico, AlteracoesDaTaref
 router = APIRouter(
     prefix="/tasks",
     tags=["tarefas"],
-    responses={401: {"descripition": "Sem token, ou token inválido/expirado"}},
+    responses={401: {"description": "Sem token, ou token inválido/expirado"}},
 )
 
 Servico = Annotated[TarefaServico, Depends(obter_atrefa_servico)]
 _RESPOSTAS_DE_UMA_TAREFA = {
     403: {"description": "A tarefa pertence a outro usuário"}, 
-    404: {"description ": "Tarefa não encontrada"}, 
+    404: {"description": "Tarefa não encontrada"}, 
 }
 def _montar_alteracoes(dados: TarefaUpdate) -> AlteracoesDaTarefa:
     """Converte o corpo do PATCH em alteraçoes de domínio. """
@@ -58,7 +58,7 @@ def listar_task(
         Query(max_length=200, description="Texto contido no título(sem diferenciar maiúsculas)"),
     ] = None,
     ordenar_por: Annotated[
-        CampoOrdenacao, Query(alias="ordenorPor")
+        CampoOrdenacao, Query(alias="ordenarPor")
     ] = CampoOrdenacao.CRIADO_EM,
     ordem: Annotated[Ordem, Query()] = Ordem.DESC,
     limite: Annotated[int, Query(ge=1, le=1000, alias="limit")] = 100,
