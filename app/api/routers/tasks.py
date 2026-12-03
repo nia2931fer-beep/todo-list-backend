@@ -1,7 +1,11 @@
 from datetime import date
 from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
-from app.api.dependencies import UsuarioAtual, obter_atrefa_servico
+from app.api.dependencies import (
+    UsuarioAtual,
+    obter_atrefa_servico,
+    obter_analytics_servico,
+)
 from app.models.enums import CampoOrdenacao, Ordem, PrioridadeTarefa, StatusTarefa
 from app.repositories import FiltroDeTarefa
 from app.schemas.tarefa import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
@@ -96,7 +100,7 @@ def resumo_tesk(usuario:UsuarioAtual, servico: Servico) -> ResumoOut:
 )
 def analytics_task(
     usuario: UsuarioAtual,
-    servico: Annotated[AnalyticsServico, Depends(obter_atrefa_servico)],
+    servico: Annotated[AnalyticsServico, Depends(obter_analytics_servico)],
     dias: Annotated[
         int, Query(ge=1, le=90, description="Tamanho da janela de `concluidas po dia`")
     ] = 7,

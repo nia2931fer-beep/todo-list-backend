@@ -13,6 +13,7 @@ from app.core.exceptions import (
     AcessoNaoEncontrado,
     EmailJaCadastrado,
     ErroDeDominio,
+    FalhaNoEnvioDeEmail,
     NaoAutenticado,
     RecursoNaoEncontrado,
     RegraDeNegocioViolada,
@@ -26,6 +27,7 @@ STATUS_POR_ERRO: tuple[tuple[type[ErroDeDominio], int], ...] = (
     (NaoAutenticado, 401),
     (AcessoNaoEncontrado, 403),
     (RegraDeNegocioViolada, 422),
+    (FalhaNoEnvioDeEmail, 503),
     (ErroDeDominio, 400),
     
 )
@@ -50,7 +52,7 @@ app.add_middleware(
     allow_credentials=False, # o token vai no cabeçalho, não em cookie
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Total_count"],
+    expose_headers=["X-Total-Count"],
 )
 
 @app.exception_handler(ErroDeDominio)
